@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Merit Chemical | Химическая дистрибьюция</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800&family=Open+Sans:wght@400;600&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --primary-dark: #0a2540;
+            --primary-blue: #0056b3;
+            --accent-gold: #eebf3d;
+            --text-grey: #4a5568;
+            --bg-light: #f8f9fa;
+        }
+
+        body {
+            font-family: 'Open Sans', sans-serif;
+            color: var(--text-grey);
+            background-color: #fff;
+        }
+
+        h1, h2, h3, h4, h5, .navbar-brand, .btn {
+            font-family: 'Montserrat', sans-serif;
+        }
+
+        /* --- Верхняя панель и Навигация (без изменений) --- */
+        .navbar-top {
+            background-color: var(--primary-dark);
+            color: rgba(255,255,255,0.8);
+            font-size: 0.8rem;
+            padding: 8px 0;
+        }
+        .navbar-top a { color: rgba(255,255,255,0.8); transition: 0.2s; }
+        .navbar-top a:hover { color: #fff; }
+
+        .main-navbar {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+            padding: 15px 0;
+            transition: all 0.3s;
+            z-index: 1030; /* Выше карусели */
+        }
+
+        .nav-link {
+            color: var(--primary-dark) !important;
+            font-weight: 600;
+            margin: 0 10px;
+            position: relative;
+        }
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            width: 0;
+            height: 2px;
+            bottom: 0;
+            left: 0;
+            background-color: var(--primary-blue);
+            transition: width 0.3s;
+        }
+        .nav-link:hover::after { width: 100%; }
+
+        .search-bar input {
+            border-radius: 50px 0 0 50px;
+            border: 1px solid #e2e8f0;
+            background: #f7fafc;
+            padding-left: 20px;
+        }
+        .search-bar button {
+            border-radius: 0 50px 50px 0;
+            background-color: var(--primary-blue);
+            color: white;
+            padding: 0 20px;
+            border: none;
+        }
+
+        /* --- НОВЫЕ СТИЛИ ДЛЯ СЛАЙДЕРА (HERO CAROUSEL) --- */
+        #heroCarousel {
+            /* Чтобы навигация не перекрывала верх слайдера при прокрутке */
+             margin-top: -76px; 
+        }
+        /* На мобильных убираем отрицательный отступ, иначе меню перекроет слайдер */
+        @media (max-width: 991px) {
+             #heroCarousel { margin-top: 0; }
+        }
+
+        .hero-carousel-item {
+            height: 85vh; /* Высота слайдера - 85% от высоты экрана */
+            min-height: 600px; /* Минимальная высота */
+            position: relative;
+            overflow: hidden;
+            background-color: var(--primary-dark); /* Цвет фона, пока грузится видео */
+        }
+
+        /* Стиль для видео на фоне */
+        .bg-video {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            min-width: 100%;
+            min-height: 100%;
+            width: auto;
+            height: auto;
+            z-index: 0;
+            transform: translateX(-50%) translateY(-50%);
+            object-fit: cover; /* Важно: видео заполняет весь блок */
+        }
+
+        /* Статичный фон для слайдов без видео */
+        .bg-image-slide {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-size: cover;
+            background-position: center;
+            z-index: 0;
+        }
+
+        /* Затемняющий оверлей поверх видео/фото */
+        .carousel-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, rgba(10, 37, 64, 0.85) 0%, rgba(10, 37, 64, 0.6) 100%);
+            z-index: 1;
+        }
+
+        /* Контент слайда (текст и кнопки) */
+        .hero-caption {
+            position: absolute;
+            top: 50%;
+            left: 0;
+            right: 0;
+            transform: translateY(-50%);
+            z-index: 2;
+            color: white;
+            text-align: left; /* Выравнивание по левому краю */
+            padding-left: 5%;
+            padding-right: 5%;
+        }
+
+        .hero-title {
+            font-size: 3.5rem;
+            font-weight: 800;
+            line-height: 1.2;
+            margin-bottom: 25px;
+            letter-spacing: -1px;
+            text-shadow: 0 2px 10px rgba(0,0,0,0.3);
+        }
+        
+        /* Адаптив для заголовка */
+        @media (max-width: 768px) {
+            .hero-title { font-size: 2.5rem; }
+            .hero-carousel-item { height: 70vh; min-height: 500px; }
+        }
+
+        /* Кнопки в слайдере */
+        .btn-cta {
+            background-color: var(--accent-gold);
+            color: var(--primary-dark);
+            font-weight: 700;
+            padding: 15px 40px;
+            border-radius: 50px;
+            border: none;
+            box-shadow: 0 10px 20px rgba(238, 191, 61, 0.3);
+            transition: all 0.3s;
+        }
+        .btn-cta:hover {
+            background-color: #ffcd4f;
+            transform: translateY(-3px);
+        }
+
+        .btn-outline-hero {
+            border: 2px solid rgba(255,255,255,0.4);
+            color: white;
+            font-weight: 600;
+            padding: 13px 35px;
+            border-radius: 50px;
+            transition: all 0.3s;
+            background: rgba(0,0,0,0.2);
+        }
+        .btn-outline-hero:hover {
+            background: white;
+            color: var(--primary-dark);
+            border-color: white;
+        }
+
+        /* --- Стили для Слайда 3 (Партнеры - Бегущая строка) ОБНОВЛЕННЫЕ --- */
+        .partners-ticker-wrap {
+            overflow: hidden;
+            white-space: nowrap;
+            /* Увеличили паддинг для большей области */
+            padding: 80px 0; 
+            background: rgba(255,255,255,0.1); 
+            border-radius: 15px;
+            backdrop-filter: blur(5px);
+        }
+        .partners-ticker {
+            display: inline-block;
+            /* Немного замедлили анимацию для крупных логотипов */
+            animation: ticker 35s linear infinite; 
+        }
+        .partner-logo-item {
+            display: inline-block;
+            /* Увеличили отступы между логотипами */
+            padding: 0 50px;
+            vertical-align: middle; /* Выравнивание по центру по вертикали */
+        }
+        .partner-logo-item img {
+            /* УВЕЛИЧИЛИ ВЫСОТУ ЛОГОТИПОВ */
+            height: 110px; 
+            width: auto;
+            filter: brightness(0) invert(1); /* Делаем логотипы белыми */
+            opacity: 0.8; /* Чуть ярче */
+            transition: 0.3s;
+        }
+        .partner-logo-item img:hover { opacity: 1; }
+
+        @keyframes ticker {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-50%); } /* Двигаем на 50%, т.к. контент продублирован */
+        }
+
+        /* --- Стили для Слайда 4 (Сертификаты) --- */
+        .cert-item {
+            background: rgba(255,255,255,0.1);
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            backdrop-filter: blur(5px);
+            border: 1px solid rgba(255,255,255,0.2);
+            transition: 0.3s;
+        }
+        .cert-item:hover {
+             background: rgba(255,255,255,0.2);
+             transform: translateY(-5px);
+        }
+        .cert-item img {
+            max-width: 100%;
+            height: auto;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            margin-bottom: 15px;
+        }
+        .cert-item p {
+            color: white;
+            font-weight: 600;
+            margin: 0;
+            font-size: 0.9rem;
+        }
+
+
+        /* --- Остальные стили (Карточки, Футер) без изменений --- */
+        .selection-card {
+            background: white;
+            border-radius: 12px;
+            padding: 40px;
+            border: 1px solid #edf2f7;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.03);
+            transition: all 0.4s cubic-bezier(0.165, 0.84, 0.44, 1);
+            height: 100%;
+            position: relative;
+            overflow: hidden;
+        }
+        .selection-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: var(--primary-blue);
+            transform: scaleX(0);
+            transform-origin: left;
+            transition: transform 0.4s;
+        }
+        .selection-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+        }
+        .selection-card:hover::before { transform: scaleX(1); }
+        .card-icon-wrapper {
+            width: 60px; height: 60px; background: #ebf8ff; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            color: var(--primary-blue); font-size: 1.5rem; margin-bottom: 25px;
+        }
+        .selection-card h3 { font-weight: 700; margin-bottom: 15px; color: var(--primary-dark); }
+        .link-list li { margin-bottom: 10px; position: relative; padding-left: 15px; }
+        .link-list li::before { content: '•'; color: var(--accent-gold); position: absolute; left: 0; font-weight: bold; }
+        .link-list a { color: var(--text-grey); text-decoration: none; transition: 0.2s; font-weight: 500; }
+        .link-list a:hover { color: var(--primary-blue); padding-left: 5px; }
+        .feature-box { text-align: center; padding: 30px; }
+        .feature-icon-circle {
+            width: 80px; height: 80px; background: white; box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+            border-radius: 50%; display: inline-flex; align-items: center; justify-content: center;
+            font-size: 2rem; color: var(--primary-blue); margin-bottom: 20px;
+        }
+        footer { background-color: #1a202c; color: #a0aec0; font-size: 0.9rem; padding-top: 80px; padding-bottom: 30px; }
+        footer h5 { color: white; font-weight: 700; margin-bottom: 25px; letter-spacing: 0.5px; }
+        footer a { color: #a0aec0; text-decoration: none; display: block; margin-bottom: 12px; transition: 0.2s; }
+        footer a:hover { color: var(--accent-gold); padding-left: 5px; }
+    </style>
+</head>
+<body>
+
+    <div class="navbar-top">
+        <div class="container d-flex justify-content-between align-items-center">
+            <div class="d-none d-md-block">
+                <i class="bi bi-geo-alt-fill me-1"></i> Ташкент, Узбекистан
+            </div>
+            <div class="d-flex gap-4">
+                <a href="mailto:info@meritchemical.uz" class="text-decoration-none"><i class="bi bi-envelope me-1"></i> info@meritchemical.uz</a>
+                <span class="text-white opacity-50">|</span>
+                <a href="#" class="text-decoration-none"><i class="bi bi-person-fill me-1"></i> Партнерам</a>
+            </div>
+        </div>
+    </div>
+
+    <nav class="navbar navbar-expand-lg main-navbar sticky-top">
+        <div class="container">
+            <a class="navbar-brand fw-bold" href="#" style="font-size: 1.6rem; color: var(--primary-dark);">
+                MERIT<span style="color: var(--primary-blue);">CHEMICAL</span>
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto me-4 mb-2 mb-lg-0">
+                    <li class="nav-item"><a class="nav-link" href="#">Продукция</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#">Отрасли</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#">Логистика</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#">О компании</a></li>
+                </ul>
+                
+                <form class="d-flex search-bar" role="search">
+                    <input class="form-control" type="search" placeholder="Поиск (CAS, Название)..." aria-label="Search">
+                    <button class="btn" type="submit"><i class="bi bi-search"></i></button>
+                </form>
+            </div>
+        </div>
+    </nav>
+
+    <div id="heroCarousel" class="carousel slide carousel-fade" data-bs-ride="carousel" data-bs-interval="6000">
+        <div class="carousel-indicators">
+            <button type="button" data-bs-target="#heroCarousel" data-bs-slide-to="0" class="active" aria-current="true" aria-label="Slide 1"></button>
+            <button type="button" data-bs-target="#heroCarousel" data-bs-slide-to="1" aria-label="Slide 2"></button>
+            <button type="button" data-bs-target="#heroCarousel" data-bs-slide-to="2" aria-label="Slide 3"></button>
+            <button type="button" data-bs-target="#heroCarousel" data-bs-slide-to="3" aria-label="Slide 4"></button>
+        </div>
+
+        <div class="carousel-inner">
+            <div class="carousel-item active hero-carousel-item">
+                <video class="bg-video" playsinline autoplay muted loop>
+                    <source src="https://player.vimeo.com/external/370467553.sd.mp4?s=96d1fb0bb580dd0dd189412904c5c07c77621468&profile_id=164&oauth2_token_id=57447761" type="video/mp4">
+                </video>
+                <div class="carousel-overlay"></div> <div class="hero-caption container">
+                    <div class="row justify-content-start">
+                        <div class="col-lg-8">
+                            <span class="badge bg-warning text-dark mb-3 px-3 py-2 rounded-pill fw-bold animate__animated animate__fadeInDown">B2B ПОСТАВЩИК №1</span>
+                            <h1 class="hero-title animate__animated animate__fadeInLeft">Ведущий дистрибьютор<br>химического сырья</h1>
+                            <p class="lead mb-5 text-light opacity-75 animate__animated animate__fadeInUp" style="max-width: 600px; animation-delay: 0.3s;">
+                                Обеспечиваем бесперебойные поставки компонентов для вашего производства. Более 500 позиций на складах в Узбекистане.
+                            </p>
+                            <div class="d-flex flex-wrap gap-3 animate__animated animate__fadeInUp" style="animation-delay: 0.5s;">
+                                <button class="btn btn-cta">Скачать каталог</button>
+                                <button class="btn btn-outline-hero">Связаться с нами</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="carousel-item hero-carousel-item">
+                <video class="bg-video" playsinline autoplay muted loop>
+                    <source src="https://player.vimeo.com/external/434260239.sd.mp4?s=7c51b29012100366d3759009501131052170020a&profile_id=164&oauth2_token_id=57447761" type="video/mp4">
+                </video>
+                <div class="carousel-overlay"></div>
+
+                <div class="hero-caption container">
+                    <div class="row justify-content-start">
+                        <div class="col-lg-8">
+                            <h1 class="hero-title">Комплексные решения<br>для 12 отраслей промышленности</h1>
+                            <p class="lead mb-5 text-light opacity-75" style="max-width: 600px;">
+                                От пищевой промышленности до нефтегазового сектора. Мы понимаем специфику вашего бизнеса и предлагаем готовые продуктовые портфели.
+                            </p>
+                            <div class="d-flex flex-wrap gap-3">
+                                <button class="btn btn-outline-hero">Выбрать отрасль</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="carousel-item hero-carousel-item">
+                <div class="bg-image-slide" style="background-image: url('https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1920&q=80');"></div>
+                <div class="carousel-overlay" style="background: linear-gradient(135deg, rgba(10, 37, 64, 0.95) 0%, rgba(10, 37, 64, 0.8) 100%);"></div>
+
+                <div class="hero-caption container text-center" style="text-align: center !important;">
+                    <div class="row justify-content-center">
+                        <div class="col-lg-10">
+                            <h1 class="hero-title mb-5">Нам доверяют лидеры рынка</h1>
+                            
+                            <div class="partners-ticker-wrap">
+                                <div class="partners-ticker">
+                                    <div class="partner-logo-item"><img src="https://placehold.co/200x110/png?text=ENSIGN" alt="Ensign"></div>
+                                    <div class="partner-logo-item"><img src="https://placehold.co/180x110/png?text=HYROX" alt="Hyrox"></div>
+                                    <div class="partner-logo-item"><img src="https://placehold.co/180x110/png?text=TIANYE" alt="Tianye"></div>
+                                    <div class="partner-logo-item"><img src="https://placehold.co/220x110/png?text=TEPE+KIMYA" alt="Tepe Kimya"></div>
+                                    <div class="partner-logo-item"><img src="https://placehold.co/300x110/png?text=БСК+(Сода)" alt="АО «БАШКИРСКАЯ СОДОВАЯ КОМПАНИЯ»"></div>
+                                    <div class="partner-logo-item"><img src="https://placehold.co/180x110/png?text=SIBUR" alt="Sibur"></div>
+                                    <div class="partner-logo-item"><img src="https://placehold.co/250x110/png?text=MG+INTL" alt="MG International"></div>
+                                    <div class="partner-logo-item"><img src="https://placehold.co/180x110/png?text=ZANYU" alt="Zanyu"></div>
+
+                                    <div class="partner-logo-item"><img src="https://placehold.co/200x110/png?text=ENSIGN" alt="Ensign"></div>
+                                    <div class="partner-logo-item"><img src="https://placehold.co/180x110/png?text=HYROX" alt="Hyrox"></div>
+                                    <div class="partner-logo-item"><img src="https://placehold.co/180x110/png?text=TIANYE" alt="Tianye"></div>
+                                    <div class="partner-logo-item"><img src="https://placehold.co/220x110/png?text=TEPE+KIMYA" alt="Tepe Kimya"></div>
+                                    <div class="partner-logo-item"><img src="https://placehold.co/300x110/png?text=БСК+(Сода)" alt="АО «БАШКИРСКАЯ СОДОВАЯ КОМПАНИЯ»"></div>
+                                    <div class="partner-logo-item"><img src="https://placehold.co/180x110/png?text=SIBUR" alt="Sibur"></div>
+                                    <div class="partner-logo-item"><img src="https://placehold.co/250x110/png?text=MG+INTL" alt="MG International"></div>
+                                    <div class="partner-logo-item"><img src="https://placehold.co/180x110/png?text=ZANYU" alt="Zanyu"></div>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+             <div class="carousel-item hero-carousel-item">
+                <div class="bg-image-slide" style="background-image: url('https://images.unsplash.com/photo-1532187863486-abf9dbad1b69?auto=format&fit=crop&w=1920&q=80');"></div>
+                <div class="carousel-overlay" style="background: linear-gradient(135deg, rgba(10, 37, 64, 0.95) 0%, rgba(10, 37, 64, 0.9) 100%);"></div>
+
+                <div class="hero-caption container text-center" style="text-align: center !important;">
+                    <div class="row justify-content-center mb-5">
+                        <div class="col-lg-8">
+                            <h1 class="hero-title">Качество, подтвержденное документально</h1>
+                            <p class="lead text-light opacity-75">Мы гарантируем соответствие продукции международным стандартам.</p>
+                        </div>
+                    </div>
+                    
+                    <div class="row justify-content-center g-4">
+                        <div class="col-6 col-md-3">
+                            <div class="cert-item">
+                                <img src="https://placehold.co/200x280/png?text=ISO+9001" alt="Сертификат ISO">
+                                <p>ISO 9001:2015</p>
+                            </div>
+                        </div>
+                        <div class="col-6 col-md-3">
+                            <div class="cert-item">
+                                <img src="https://placehold.co/200x280/png?text=REACH" alt="Сертификат REACH">
+                                <p>REACH Compliance</p>
+                            </div>
+                        </div>
+                        <div class="col-6 col-md-3">
+                            <div class="cert-item">
+                                <img src="https://placehold.co/200x280/png?text=TOP+SUPPLIER+AWARD" alt="Награда">
+                                <p>Лучший экспортер 2024</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+        
+        <button class="carousel-control-prev" type="button" data-bs-target="#heroCarousel" data-bs-slide="prev">
+            <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+            <span class="visually-hidden">Предыдущий</span>
+        </button>
+        <button class="carousel-control-next" type="button" data-bs-target="#heroCarousel" data-bs-slide="next">
+            <span class="carousel-control-next-icon" aria-hidden="true"></span>
+            <span class="visually-hidden">Следующий</span>
+        </button>
+    </div>
+    <section class="py-5" style="background-color: #f8fafc; position: relative; z-index: 2;">
+        <div class="container">
+            <div class="row g-4">
+                <div class="col-md-6">
+                    <div class="selection-card">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div class="card-icon-wrapper">
+                                <i class="bi bi-flask"></i>
+                            </div>
+                            <i class="bi bi-arrow-right text-muted" style="font-size: 1.5rem;"></i>
+                        </div>
+                        <h3>Поиск по Продукции</h3>
+                        <p class="text-muted mb-4">Полный перечень химических компонентов, сырья и добавок по категориям.</p>
+                        
+                        <div class="row link-list">
+                            <div class="col-6">
+                                <ul class="list-unstyled">
+                                    <li><a href="#">Кислоты и щелочи</a></li>
+                                    <li><a href="#">Промышленные растворители</a></li>
+                                    <li><a href="#">Полимеры и смолы</a></li>
+                                </ul>
+                            </div>
+                            <div class="col-6">
+                                <ul class="list-unstyled">
+                                    <li><a href="#">Силиконы и ПАВ</a></li>
+                                    <li><a href="#">Пищевые добавки</a></li>
+                                    <li><a href="#">Спецхимия</a></li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="selection-card">
+                        <div class="card-icon-wrapper" style="background: #fff5f5; color: #e53e3e;">
+                            <i class="bi bi-buildings"></i>
+                        </div>
+                        <h3>Решения для Отраслей</h3>
+                        <p class="text-muted mb-4">Готовые портфели продуктов, подобранные специально под вашу индустрию.</p>
+                        
+                        <div class="row link-list">
+                            <div class="col-6">
+                                <ul class="list-unstyled">
+                                    <li><a href="#">Пищевая промышленность</a></li>
+                                    <li><a href="#">Косметика и быт. химия</a></li>
+                                    <li><a href="#">Агрохимия</a></li>
+                                </ul>
+                            </div>
+                            <div class="col-6">
+                                <ul class="list-unstyled">
+                                    <li><a href="#">Лакокрасочные материалы</a></li>
+                                    <li><a href="#">Нефтегазовая отрасль</a></li>
+                                    <li><a href="#">Фармацевтика</a></li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="py-5 bg-white">
+        <div class="container pt-4">
+            <div class="row text-center mb-5 section-header">
+                <div class="col-lg-8 mx-auto">
+                    <h6 class="text-primary fw-bold text-uppercase ls-2">Почему Merit Chemical</h6>
+                    <h2>Стандарты качества мирового уровня</h2>
+                </div>
+            </div>
+            
+            <div class="row g-4">
+                <div class="col-md-4">
+                    <div class="feature-box">
+                        <div class="feature-icon-circle">
+                            <i class="bi bi-truck"></i>
+                        </div>
+                        <h4 class="fw-bold mb-3">Умная логистика</h4>
+                        <p class="text-muted">Оптимизированные маршруты поставок из Китая и Европы позволяют нам держать цены ниже рыночных.</p>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="feature-box">
+                        <div class="feature-icon-circle">
+                            <i class="bi bi-shield-check"></i>
+                        </div>
+                        <h4 class="fw-bold mb-3">Гарантия качества</h4>
+                        <p class="text-muted">Собственная лаборатория для входного контроля. Предоставляем полный пакет документов (TDS, MSDS).</p>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="feature-box">
+                        <div class="feature-icon-circle">
+                            <i class="bi bi-people"></i>
+                        </div>
+                        <h4 class="fw-bold mb-3">Экспертная поддержка</h4>
+                        <p class="text-muted">Наши технологи не просто продают товар, а помогают внедрить его в вашу производственную цепочку.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <div class="container">
+            <div class="row gy-4">
+                <div class="col-lg-4 col-md-6">
+                    <h5 class="text-white">MERIT CHEMICAL</h5>
+                    <p class="mb-4 opacity-75">Ведущий поставщик химического сырья в Центральной Азии. Мы соединяем глобальных производителей с местным бизнесом.</p>
+                    <div class="d-flex gap-3">
+                        <a href="#" class="text-white"><i class="bi bi-telegram fs-5"></i></a>
+                        <a href="#" class="text-white"><i class="bi bi-instagram fs-5"></i></a>
+                        <a href="#" class="text-white"><i class="bi bi-linkedin fs-5"></i></a>
+                    </div>
+                </div>
+                <div class="col-lg-2 col-md-6">
+                    <h5>Каталог</h5>
+                    <ul class="list-unstyled">
+                        <li><a href="#">Все продукты</a></li>
+                        <li><a href="#">Новинки</a></li>
+                        <li><a href="#">Спецпредложения</a></li>
+                        <li><a href="#">Запросить образец</a></li>
+                    </ul>
+                </div>
+                <div class="col-lg-2 col-md-6">
+                    <h5>Компания</h5>
+                    <ul class="list-unstyled">
+                        <li><a href="#">О нас</a></li>
+                        <li><a href="#">Сертификаты</a></li>
+                        <li><a href="#">Карьера</a></li>
+                        <li><a href="#">Контакты</a></li>
+                    </ul>
+                </div>
+                <div class="col-lg-4 col-md-6">
+                    <h5>Контакты</h5>
+                    <ul class="list-unstyled text-light opacity-75">
+                        <li class="mb-2"><i class="bi bi-geo-alt me-2"></i> г. Ташкент, ул. Примерная, 105</li>
+                        <li class="mb-2"><i class="bi bi-telephone me-2"></i> +998 90 123 45 67</li>
+                        <li class="mb-2"><i class="bi bi-envelope me-2"></i> info@meritchemical.uz</li>
+                    </ul>
+                    <button class="btn btn-outline-light btn-sm mt-3">Заказать звонок</button>
+                </div>
+            </div>
+            <div class="border-top border-secondary mt-5 pt-4 text-center opacity-50 small">
+                &copy; 2025 Merit Chemical. Все права защищены.
+            </div>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
